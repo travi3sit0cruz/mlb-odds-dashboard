@@ -1,5 +1,6 @@
+import { useState } from "react";
 import type { WnbaGameRecord, WnbaPlayerProjection } from "./types";
-import { formatStartTime, formatOdds, formatPct } from "./format";
+import { formatStartTime, formatOdds } from "./format";
 import { MovementBadge } from "./MovementBadge";
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
@@ -12,32 +13,34 @@ function shortName(full: string): string {
 function fmtProj(n: number): string { return n.toFixed(1); }
 function fmtProb(n: number): string { return `${Math.round(n * 100)}%`; }
 
-// ─── Roster table ─────────────────────────────────────────────────────────────
+// ─── Player stat tiles ──────────────────────────────────────────────────────
 //
-// Each stat column shows: season avg/game (proj) · P(meets/beats that avg tonight)
+// Each tile shows: season avg/game (proj) · P(meets/beats that avg tonight)
 // Probability uses Poisson model: P(X >= ceil(proj)) — see poissonAtLeast() in
 // backend/src/lib/probability.ts for the full reasoning.
 
-function StatCell({ proj, prob }: { proj: number; prob: number }) {
+function StatTile({ label, proj, prob }: { label: string; proj: number; prob: number }) {
   const pct = Math.round(prob * 100);
   const tier = pct >= 50 ? "prob-high" : pct >= 30 ? "prob-mid" : "prob-low";
   return (
-    <td className="stat-cell">
-      <span className="stat-proj">{fmtProj(proj)}</span>
-      <span className={`stat-prob ${tier}`}>{fmtProb(prob)}</span>
-    </td>
+    <div className="stat-tile">
+      <span className="tile-num">{fmtProj(proj)}</span>
+      <span className="tile-lbl">{label}</span>
+      <span className={`tile-prob ${tier}`}>{fmtProb(prob)}</span>
+    </div>
   );
 }
 
-function RosterRows({ players, side }: { players: WnbaPlayerProjection[]; side: "home" | "away" }) {
+function RosterTiles({ players, side }: { players: WnbaPlayerProjection[]; side: "home" | "away" }) {
   return (
     <>
       {players.map((p) => {
         const hot = p.simTodayPts > 0 || p.simTodayAst > 0 || p.simTodayReb > 0 || p.simToday3PM > 0;
         return (
-          <tr key={p.id} className={hot ? "batter-hot" : ""}>
-            <td className={`bat-name bat-name--${side}`}>
+          <div className="player-tile-group" key={p.id}>
+            <div className={`tile-player-name tile-player-name--${side}`}>
               {shortName(p.name)}
+              <span className="tile-pos">{p.position}</span>
               {hot && (
                 <span className="today-line today-line--sim" title="Simulated -- matchup is a synthetic daily pairing, not a real game">
                   {[
@@ -48,13 +51,14 @@ function RosterRows({ players, side }: { players: WnbaPlayerProjection[]; side: 
                   ].filter(Boolean).join(" ")} (sim)
                 </span>
               )}
-            </td>
-            <td className="bat-pos">{p.position}</td>
-            <StatCell proj={p.projPts} prob={p.probPts} />
-            <StatCell proj={p.projAst} prob={p.probAst} />
-            <StatCell proj={p.projReb} prob={p.probReb} />
-            <StatCell proj={p.proj3PM} prob={p.prob3PM} />
-          </tr>
+            </div>
+            <div className="stat-tiles">
+              <StatTile label="PTS" proj={p.projPts} prob={p.probPts} />
+              <StatTile label="AST" proj={p.projAst} prob={p.probAst} />
+              <StatTile label="REB" proj={p.projReb} prob={p.probReb} />
+              <StatTile label="3PM" proj={p.proj3PM} prob={p.prob3PM} />
+            </div>
+          </div>
         );
       })}
     </>
@@ -63,43 +67,19 @@ function RosterRows({ players, side }: { players: WnbaPlayerProjection[]; side: 
 
 // Roster is split into two labeled groups so bench contributions are never
 // mistaken for starting-five projections at a glance.
-function RosterTable({ roster, side }: { roster: WnbaPlayerProjection[]; side: "home" | "away" }) {
+function RosterDetail({ roster, side }: { roster: WnbaPlayerProjection[]; side: "home" | "away" }) {
   if (roster.length === 0) {
     return <div className="lineup-not-posted">Roster not available</div>;
   }
   const starters = roster.filter((p) => p.role === "Starter");
   const bench = roster.filter((p) => p.role === "Bench");
   return (
-    <table className="lineup-table wnba-table">
-      <thead>
-        <tr>
-          <th>Player</th>
-          <th>Pos</th>
-          <th title="Avg pts/game · P(meets/beats avg tonight)">PTS</th>
-          <th title="Avg ast/game · P(meets/beats avg tonight)">AST</th>
-          <th title="Avg reb/game · P(meets/beats avg tonight)">REB</th>
-          <th title="Avg 3PM/game · P(meets/beats avg tonight)">3PM</th>
-        </tr>
-        <tr className="subheader">
-          <th colSpan={2} />
-          <th colSpan={4}>avg · prob</th>
-        </tr>
-      </thead>
-      <tbody>
-        {starters.length > 0 && (
-          <tr className="roster-group-row">
-            <td colSpan={6} className="roster-group-label roster-group-label--starter">Starters</td>
-          </tr>
-        )}
-        <RosterRows players={starters} side={side} />
-        {bench.length > 0 && (
-          <tr className="roster-group-row">
-            <td colSpan={6} className="roster-group-label roster-group-label--bench">Bench</td>
-          </tr>
-        )}
-        <RosterRows players={bench} side={side} />
-      </tbody>
-    </table>
+    <div>
+      {starters.length > 0 && <div className="tile-group-heading tile-group-heading--starter">Starters</div>}
+      <RosterTiles players={starters} side={side} />
+      {bench.length > 0 && <div className="tile-group-heading tile-group-heading--bench">Bench</div>}
+      <RosterTiles players={bench} side={side} />
+    </div>
   );
 }
 
@@ -123,6 +103,8 @@ function BookRow({ game, book }: { game: WnbaGameRecord; book: "FanDuel" | "Draf
 export function WnbaGameCard({ game }: { game: WnbaGameRecord }) {
   const inProgress = game.status === "Live";
   const isFinal    = game.status === "Final";
+  const [expanded, setExpanded] = useState(false);
+  const rosterCount = game.awayRoster.length + game.homeRoster.length;
 
   return (
     <div className="game-card">
@@ -151,17 +133,28 @@ export function WnbaGameCard({ game }: { game: WnbaGameRecord }) {
           Roster — Projected Stats
           <span className="section-note"> — avg/game · P(meets/beats avg tonight)</span>
         </div>
-        <div className="lineups-row">
-          <div className="lineup-side">
-            <div className="side-tag side-tag--away">{game.away.name}</div>
-            <RosterTable roster={game.awayRoster} side="away" />
+        <button
+          type="button"
+          className={`detail-toggle ${expanded ? "detail-toggle--open" : ""}`}
+          onClick={() => setExpanded((e) => !e)}
+          aria-expanded={expanded}
+        >
+          <span className="chev">▶</span>
+          {expanded ? "Hide player projections" : `Show player projections (${rosterCount})`}
+        </button>
+        {expanded && (
+          <div className="lineups-row">
+            <div className="lineup-side">
+              <div className="side-tag side-tag--away">{game.away.name}</div>
+              <RosterDetail roster={game.awayRoster} side="away" />
+            </div>
+            <div className="lineup-divider" />
+            <div className="lineup-side">
+              <div className="side-tag side-tag--home">{game.home.name}</div>
+              <RosterDetail roster={game.homeRoster} side="home" />
+            </div>
           </div>
-          <div className="lineup-divider" />
-          <div className="lineup-side">
-            <div className="side-tag side-tag--home">{game.home.name}</div>
-            <RosterTable roster={game.homeRoster} side="home" />
-          </div>
-        </div>
+        )}
       </section>
 
       {/* Moneyline odds — licensed feed (The Odds API), FanDuel + DraftKings by name */}

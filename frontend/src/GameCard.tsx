@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { BatterInfo, GameRecord, PitcherInfo } from "./types";
 import { formatLiveMatchup, formatLiveState, formatOdds, formatPct, formatStartTime } from "./format";
 import { MovementBadge } from "./MovementBadge";
@@ -65,77 +66,60 @@ function PitcherPanel({ pitcher, side }: { pitcher: PitcherInfo | null; side: "h
   );
 }
 
-// ─── Lineup table ─────────────────────────────────────────────────────────────
+// ─── Lineup tiles ─────────────────────────────────────────────────────────────
 //
-// Each stat column shows: season avg / game  (probability of ≥1 tonight)
+// Each stat tile shows: season avg / game  (probability of ≥1 tonight)
 // Probability uses Poisson model: P(X≥1) = 1 - e^(-lambda)
-// where lambda = season avg per game. Clearly labeled in the table header.
+// where lambda = season avg per game.
 
-function StatCell({ proj, prob }: { proj: number; prob: number }) {
+function StatTile({ label, proj, prob }: { label: string; proj: number; prob: number }) {
   const pct = Math.round(prob * 100);
   const tier = pct >= 50 ? "prob-high" : pct >= 30 ? "prob-mid" : "prob-low";
   return (
-    <td className="stat-cell">
-      <span className="stat-proj">{fmtProj(proj)}</span>
-      <span className={`stat-prob ${tier}`}>{fmtProb(prob)}</span>
-    </td>
+    <div className="stat-tile">
+      <span className="tile-num">{fmtProj(proj)}</span>
+      <span className="tile-lbl">{label}</span>
+      <span className={`tile-prob ${tier}`}>{fmtProb(prob)}</span>
+    </div>
   );
 }
 
-function LineupTable({ batters, side }: { batters: BatterInfo[] | undefined; side: "home" | "away" }) {
+function LineupDetail({ batters, side }: { batters: BatterInfo[] | undefined; side: "home" | "away" }) {
   const rows = batters ?? [];
   if (rows.length === 0) {
     return <div className="lineup-not-posted">Lineup not yet posted</div>;
   }
   return (
-    <table className="lineup-table">
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Player</th>
-          <th>Pos</th>
-          <th title="Avg hits/game · P(≥1 hit tonight)">H</th>
-          <th title="Avg runs/game · P(≥1 run tonight)">R</th>
-          <th title="Avg HR/game · P(≥1 HR tonight)">HR</th>
-          <th title="Avg RBI/game · P(≥1 RBI tonight)">RBI</th>
-        </tr>
-        <tr className="subheader">
-          <th colSpan={3} />
-          <th>avg · prob</th>
-          <th>avg · prob</th>
-          <th>avg · prob</th>
-          <th>avg · prob</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((b) => {
-          const hot = b.todayH > 0 || b.todayR > 0 || b.todayHR > 0 || b.todayRBI > 0;
-          return (
-            <tr key={b.id} className={hot ? "batter-hot" : ""}>
-              <td className="bat-order">{b.battingOrder}</td>
-              <td className={`bat-name bat-name--${side}`}>
-                {shortName(b.name)}
-                {hot && (
-                  <span className="today-line">
-                    {[
-                      b.todayH   > 0 ? `${b.todayH}H`     : null,
-                      b.todayR   > 0 ? `${b.todayR}R`     : null,
-                      b.todayHR  > 0 ? `${b.todayHR}HR`   : null,
-                      b.todayRBI > 0 ? `${b.todayRBI}RBI` : null,
-                    ].filter(Boolean).join(" ")}
-                  </span>
-                )}
-              </td>
-              <td className="bat-pos">{b.position}</td>
-              <StatCell proj={b.projH}   prob={b.probH}   />
-              <StatCell proj={b.projR}   prob={b.probR}   />
-              <StatCell proj={b.projHR}  prob={b.probHR}  />
-              <StatCell proj={b.projRBI} prob={b.probRBI} />
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+    <>
+      {rows.map((b) => {
+        const hot = b.todayH > 0 || b.todayR > 0 || b.todayHR > 0 || b.todayRBI > 0;
+        return (
+          <div className="player-tile-group" key={b.id}>
+            <div className={`tile-player-name tile-player-name--${side}`}>
+              <span className="tile-order">{b.battingOrder}</span>
+              {shortName(b.name)}
+              <span className="tile-pos">{b.position}</span>
+              {hot && (
+                <span className="today-line">
+                  {[
+                    b.todayH   > 0 ? `${b.todayH}H`     : null,
+                    b.todayR   > 0 ? `${b.todayR}R`     : null,
+                    b.todayHR  > 0 ? `${b.todayHR}HR`   : null,
+                    b.todayRBI > 0 ? `${b.todayRBI}RBI` : null,
+                  ].filter(Boolean).join(" ")}
+                </span>
+              )}
+            </div>
+            <div className="stat-tiles">
+              <StatTile label="H"   proj={b.projH}   prob={b.probH}   />
+              <StatTile label="R"   proj={b.projR}   prob={b.probR}   />
+              <StatTile label="HR"  proj={b.projHR}  prob={b.probHR}  />
+              <StatTile label="RBI" proj={b.projRBI} prob={b.probRBI} />
+            </div>
+          </div>
+        );
+      })}
+    </>
   );
 }
 
@@ -159,6 +143,8 @@ function BookRow({ game, book }: { game: GameRecord; book: "FanDuel" | "DraftKin
 export function GameCard({ game }: { game: GameRecord }) {
   const inProgress = game.status === "Live";
   const isFinal    = game.status === "Final";
+  const [expanded, setExpanded] = useState(false);
+  const lineupCount = (game.awayLineup?.length ?? 0) + (game.homeLineup?.length ?? 0);
 
   return (
     <div className="game-card">
@@ -208,17 +194,28 @@ export function GameCard({ game }: { game: GameRecord }) {
           Projected Lineup Stats
           <span className="section-note"> — avg/game · Poisson P(≥1 tonight)</span>
         </div>
-        <div className="lineups-row">
-          <div className="lineup-side">
-            <div className="side-tag side-tag--away">{game.away.name}</div>
-            <LineupTable batters={game.awayLineup ?? []} side="away" />
+        <button
+          type="button"
+          className={`detail-toggle ${expanded ? "detail-toggle--open" : ""}`}
+          onClick={() => setExpanded((e) => !e)}
+          aria-expanded={expanded}
+        >
+          <span className="chev">▶</span>
+          {expanded ? "Hide player projections" : `Show player projections (${lineupCount})`}
+        </button>
+        {expanded && (
+          <div className="lineups-row">
+            <div className="lineup-side">
+              <div className="side-tag side-tag--away">{game.away.name}</div>
+              <LineupDetail batters={game.awayLineup ?? []} side="away" />
+            </div>
+            <div className="lineup-divider" />
+            <div className="lineup-side">
+              <div className="side-tag side-tag--home">{game.home.name}</div>
+              <LineupDetail batters={game.homeLineup ?? []} side="home" />
+            </div>
           </div>
-          <div className="lineup-divider" />
-          <div className="lineup-side">
-            <div className="side-tag side-tag--home">{game.home.name}</div>
-            <LineupTable batters={game.homeLineup ?? []} side="home" />
-          </div>
-        </div>
+        )}
       </section>
 
       {/* Moneyline odds */}

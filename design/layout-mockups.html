@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Odds Dashboard — Layout Mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg0:#04080f; --bg1:#060e18; --bg2:#081420; --bg3:#0a1a2c;
+    --border0:#16344a; --border1:#0d2030;
+    --bright:#ffffff; --main:#e4e4e4; --dim:#3f7a9a; --dimmer:#2d5068;
+    --accent:#52c7ff; --green:#4ade80; --amber:#facc15; --away:#f59e0b; --red:#ef4444;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    background: var(--bg0); color: var(--main); min-height: 100vh;
+    background-image: repeating-linear-gradient(0deg, rgba(82,199,255,0.035) 0px, rgba(82,199,255,0.035) 1px, transparent 1px, transparent 3px);
+  }
+
+  .switcher {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; gap: 8px; padding: 10px 16px; flex-wrap: wrap;
+    background: #111; border-bottom: 2px solid #333;
+    font-family: system-ui, sans-serif;
+  }
+  .switcher button {
+    appearance: none; border: 1px solid #444; background: #1c1c1c; color: #ccc;
+    padding: 7px 14px; border-radius: 6px; font-size: 13px; cursor: pointer;
+    font-weight: 600; letter-spacing: 0.02em;
+  }
+  .switcher button.active { background: #fff; color: #111; border-color: #fff; }
+
+  .layout-page { display: none; padding: clamp(16px, 3vw, 32px); }
+  .layout-page.active { display: block; }
+
+  .masthead { display: flex; justify-content: space-between; align-items: baseline;
+    border-bottom: 1px solid var(--border0); padding-bottom: 10px; margin-bottom: 16px; }
+  .masthead h1 { font-size: 16px; margin: 0; color: var(--bright); font-weight: 700; }
+  .masthead h1::before { content: "> "; opacity: 0.55; }
+  .masthead .dateline { font-size: 11px; color: var(--dim); }
+
+  .status-pill { font-size: 10px; border: 1px solid var(--border0); padding: 2px 8px; color: var(--main); white-space: nowrap; }
+  .status-pill.live { color: var(--green); border-color: #1a5a3e; }
+  .status-pill.final { color: var(--dim); }
+  .fair { color: var(--bright); font-weight: 700; }
+  .away-label { color: var(--away); }
+  .home-label { color: var(--main); }
+
+  /* ════════════════════ LAYOUT 1 — TERMINAL GRID (flat spreadsheet) ════ */
+  [data-layout="grid"] table.tgrid { width: 100%; border-collapse: collapse; font-size: 12px; }
+  [data-layout="grid"] .tgrid th {
+    text-align: left; font-size: 10px; color: var(--dim); font-weight: 600;
+    border-bottom: 1px solid var(--border0); padding: 6px 8px; text-transform: uppercase;
+  }
+  [data-layout="grid"] .tgrid td { padding: 5px 8px; border-bottom: 1px solid var(--border1); }
+  [data-layout="grid"] .group-row td {
+    padding-top: 14px; border-bottom: 1px solid var(--border0);
+    font-size: 11px; color: var(--bright); font-weight: 700;
+  }
+  [data-layout="grid"] .group-row .g-sub { color: var(--dim); font-weight: 400; margin-left: 10px; }
+  [data-layout="grid"] .pname { color: var(--main); }
+  [data-layout="grid"] .pnum { color: var(--bright); font-weight: 700; }
+  [data-layout="grid"] .psub { color: var(--dimmer); font-size: 9px; margin-left: 2px; }
+  [data-layout="grid"] .pprob-high { color: var(--green); }
+  [data-layout="grid"] .pprob-mid { color: var(--amber); }
+  [data-layout="grid"] .odds-cell { color: var(--main); }
+  [data-layout="grid"] .filters { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  [data-layout="grid"] .chip {
+    font-size: 11px; padding: 4px 10px; border: 1px solid var(--border0); color: var(--dim);
+    background: var(--bg2); cursor: default;
+  }
+  [data-layout="grid"] .chip.on { background: var(--main); color: var(--bg0); border-color: var(--main); }
+
+  /* ════════════════════ LAYOUT 2 — FEED (single column, big tiles) ═════ */
+  [data-layout="feed"] .feed-game { max-width: 760px; margin: 0 auto 40px; border-bottom: 1px solid var(--border0); padding-bottom: 28px; }
+  [data-layout="feed"] .feed-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  [data-layout="feed"] .feed-matchup { font-size: 28px; font-weight: 700; color: var(--bright); letter-spacing: -0.01em; }
+  [data-layout="feed"] .feed-sub { font-size: 12px; color: var(--dim); margin-bottom: 18px; }
+  [data-layout="feed"] .feed-player { margin-bottom: 14px; }
+  [data-layout="feed"] .feed-player-name { font-size: 15px; font-weight: 700; color: var(--main); margin-bottom: 8px; }
+  [data-layout="feed"] .feed-player-name .pos { color: var(--dim); font-weight: 400; font-size: 11px; margin-left: 8px; }
+  [data-layout="feed"] .tiles { display: flex; gap: 10px; flex-wrap: wrap; }
+  [data-layout="feed"] .tile {
+    background: var(--bg1); border: 1px solid var(--border0); padding: 10px 16px; min-width: 110px;
+  }
+  [data-layout="feed"] .tile .num { font-size: 24px; font-weight: 700; color: var(--bright); display: block; }
+  [data-layout="feed"] .tile .lbl { font-size: 9px; color: var(--dimmer); text-transform: uppercase; }
+  [data-layout="feed"] .tile .prob { font-size: 11px; font-weight: 700; margin-top: 4px; display: block; }
+  [data-layout="feed"] .feed-odds { margin-top: 16px; display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); border-top: 1px solid var(--border1); padding-top: 10px; }
+
+  /* ════════════════════ LAYOUT 3 — SPLIT VIEW (sidebar + detail) ═══════ */
+  [data-layout="split"] .split-wrap { display: flex; gap: 0; border: 1px solid var(--border0); min-height: 520px; }
+  [data-layout="split"] .split-side { width: 260px; border-right: 1px solid var(--border0); background: var(--bg1); flex-shrink: 0; }
+  [data-layout="split"] .split-row {
+    display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-bottom: 1px solid var(--border1);
+    cursor: default;
+  }
+  [data-layout="split"] .split-row .m { font-size: 12px; color: var(--main); font-weight: 600; }
+  [data-layout="split"] .split-row .s { font-size: 10px; color: var(--dim); display: flex; justify-content: space-between; }
+  [data-layout="split"] .split-row.selected { background: var(--bg3); border-left: 2px solid var(--accent); }
+  [data-layout="split"] .split-detail { flex: 1; padding: 20px 24px; background: var(--bg0); }
+  [data-layout="split"] .split-detail h2 { font-size: 20px; color: var(--bright); margin: 0 0 4px; }
+  [data-layout="split"] .split-detail .sub { font-size: 12px; color: var(--dim); margin-bottom: 16px; }
+  [data-layout="split"] table.dtable { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 18px; }
+  [data-layout="split"] .dtable th { text-align: left; font-size: 10px; color: var(--dim); border-bottom: 1px solid var(--border0); padding: 6px 8px; text-transform: uppercase; white-space: nowrap; }
+  [data-layout="split"] .dtable td { padding: 6px 8px; border-bottom: 1px solid var(--border1); white-space: nowrap; }
+  [data-layout="split"] .dnum { color: var(--bright); font-weight: 700; }
+  [data-layout="split"] .dsub { color: var(--dimmer); font-size: 9px; margin-left: 3px; }
+  [data-layout="split"] .dprob-high { color: var(--green); }
+  [data-layout="split"] .dtable-wrap { overflow-x: auto; }
+  [data-layout="split"] .feed-odds { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; color: var(--dim); }
+
+  /* ════════════════════ LAYOUT 4 — BOARD (status columns side by side) ═ */
+  [data-layout="board"] .board-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  [data-layout="board"] .board-col-head {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--dim); border-bottom: 1px solid var(--border0); padding-bottom: 8px; margin-bottom: 10px;
+    display: flex; justify-content: space-between;
+  }
+  [data-layout="board"] .board-col-head.live-head { color: var(--green); }
+  [data-layout="board"] .board-tile {
+    background: var(--bg1); border: 1px solid var(--border0); padding: 10px 12px; margin-bottom: 10px; font-size: 12px;
+  }
+  [data-layout="board"] .board-tile .bm { color: var(--bright); font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  [data-layout="board"] .board-tile .bs { color: var(--dim); font-size: 10px; margin-bottom: 8px; }
+  [data-layout="board"] .board-tile .bhi { display: flex; justify-content: space-between; font-size: 11px; color: var(--main); margin-bottom: 2px; }
+  [data-layout="board"] .board-tile .bhi b { color: var(--bright); }
+  [data-layout="board"] .board-tile .bodds { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border1); font-size: 10px; color: var(--dim); display: flex; justify-content: space-between; }
+  [data-layout="board"] .board-more { font-size: 10px; color: var(--dimmer); text-align: center; padding: 6px 0; }
+</style>
+</head>
+<body>
+  <div class="switcher" id="switcher">
+    <button data-target="grid">1 · Terminal Grid</button>
+    <button data-target="feed">2 · Feed</button>
+    <button data-target="split">3 · Split View</button>
+    <button data-target="board">4 · Board</button>
+  </div>
+  <div class="stage" id="stage">
+
+  <!-- ══ LAYOUT 1 — TERMINAL GRID ══ -->
+  <section class="layout-page" id="page-grid" data-layout="grid">
+    <div class="masthead"><h1>Odds Feed</h1><div class="dateline">2026-11-30 . WK13</div></div>
+    <div class="filters">
+      <span class="chip on">ALL SPORTS</span><span class="chip">NFL</span><span class="chip">NBA</span><span class="chip">MLB</span><span class="chip">WNBA</span><span class="chip">INTL</span>
+      <span class="chip on">LIVE</span><span class="chip">UPCOMING</span><span class="chip">FINAL</span>
+    </div>
+    <table class="tgrid">
+      <thead><tr><th>Player</th><th>Pos</th><th>Stat A</th><th>Stat B</th><th>Stat C</th><th>Odds</th><th>Fair%</th></tr></thead>
+      <tbody>
+        <tr class="group-row"><td colspan="7">BUF @ KC <span class="status-pill live">LIVE Q3 5:52</span><span class="g-sub">matchup-adjusted</span></td></tr>
+        <tr><td class="pname">J. Allen</td><td>QB</td>
+          <td><span class="pnum">261.4</span><span class="psub">YDS</span> <span class="pprob-high">54%</span></td>
+          <td><span class="pnum">1.9</span><span class="psub">TD</span> <span class="pprob-high">57%</span></td>
+          <td><span class="pnum">23.1</span><span class="psub">CMP</span> <span class="pprob-high">49%</span></td>
+          <td class="odds-cell" rowspan="2">FD -142/+120</td><td class="fair" rowspan="2">58.6%</td></tr>
+        <tr><td class="pname">J. Cook</td><td>RB</td>
+          <td><span class="pnum">78.3</span><span class="psub">YDS</span> <span class="pprob-high">46%</span></td>
+          <td><span class="pnum">0.6</span><span class="psub">TD</span> <span class="pprob-mid">41%</span></td>
+          <td><span class="pnum">15.8</span><span class="psub">ATT</span> <span class="pprob-high">52%</span></td></tr>
+        <tr class="group-row"><td colspan="7">BOS @ LAL <span class="status-pill">8:10 PM ET</span><span class="g-sub">season baseline</span></td></tr>
+        <tr><td class="pname">L. James</td><td>F</td>
+          <td><span class="pnum">24.8</span><span class="psub">PTS</span> <span class="pprob-high">51%</span></td>
+          <td><span class="pnum">7.2</span><span class="psub">AST</span> <span class="pprob-high">55%</span></td>
+          <td><span class="pnum">7.6</span><span class="psub">REB</span> <span class="pprob-mid">44%</span></td>
+          <td class="odds-cell">DK -128/+108</td><td class="fair">55.9%</td></tr>
+        <tr class="group-row"><td colspan="7">LAR 26 @ GB 13 <span class="status-pill final">FINAL</span><span class="g-sub">box score settled</span></td></tr>
+        <tr><td class="pname">M. Stafford</td><td>QB</td>
+          <td><span class="pnum">284</span><span class="psub">YDS</span> <span class="pprob-high">final</span></td>
+          <td><span class="pnum">2</span><span class="psub">TD</span> <span class="pprob-high">final</span></td>
+          <td><span class="pnum">21</span><span class="psub">CMP</span> <span class="pprob-high">final</span></td>
+          <td class="odds-cell">closed -165</td><td class="fair">62.3%</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ══ LAYOUT 2 — FEED ══ -->
+  <section class="layout-page" id="page-feed" data-layout="feed">
+    <div class="masthead"><h1>Odds Feed</h1><div class="dateline">2026-11-30 . WK13</div></div>
+    <div class="feed-game">
+      <div class="feed-head"><span class="feed-matchup">BUF @ KC</span><span class="status-pill live">LIVE Q3 5:52</span></div>
+      <div class="feed-sub">Matchup-adjusted for tonight's real opponent</div>
+      <div class="feed-player">
+        <div class="feed-player-name">J. Allen <span class="pos">QB</span></div>
+        <div class="tiles">
+          <div class="tile"><span class="num">261.4</span><span class="lbl">Pass Yds</span><span class="prob pprob-high" style="color:var(--green)">54%</span></div>
+          <div class="tile"><span class="num">1.9</span><span class="lbl">Pass TD</span><span class="prob" style="color:var(--green)">57%</span></div>
+          <div class="tile"><span class="num">23.1</span><span class="lbl">Comp</span><span class="prob" style="color:var(--green)">49%</span></div>
+        </div>
+      </div>
+      <div class="feed-player">
+        <div class="feed-player-name">J. Cook <span class="pos">RB</span></div>
+        <div class="tiles">
+          <div class="tile"><span class="num">78.3</span><span class="lbl">Rush Yds</span><span class="prob" style="color:var(--green)">46%</span></div>
+          <div class="tile"><span class="num">0.6</span><span class="lbl">TD</span><span class="prob" style="color:var(--amber)">41%</span></div>
+          <div class="tile"><span class="num">15.8</span><span class="lbl">Att</span><span class="prob" style="color:var(--green)">52%</span></div>
+        </div>
+      </div>
+      <div class="feed-odds"><span>FanDuel -142 / +120</span><span class="fair">Fair 58.6%</span></div>
+    </div>
+    <div class="feed-game">
+      <div class="feed-head"><span class="feed-matchup">BOS @ LAL</span><span class="status-pill">8:10 PM ET</span></div>
+      <div class="feed-sub">Season average, tip-off pending</div>
+      <div class="feed-player">
+        <div class="feed-player-name">L. James <span class="pos">F</span></div>
+        <div class="tiles">
+          <div class="tile"><span class="num">24.8</span><span class="lbl">Pts</span><span class="prob" style="color:var(--green)">51%</span></div>
+          <div class="tile"><span class="num">7.2</span><span class="lbl">Ast</span><span class="prob" style="color:var(--green)">55%</span></div>
+          <div class="tile"><span class="num">7.6</span><span class="lbl">Reb</span><span class="prob" style="color:var(--amber)">44%</span></div>
+        </div>
+      </div>
+      <div class="feed-odds"><span>DraftKings -128 / +108</span><span class="fair">Fair 55.9%</span></div>
+    </div>
+  </section>
+
+  <!-- ══ LAYOUT 3 — SPLIT VIEW ══ -->
+  <section class="layout-page" id="page-split" data-layout="split">
+    <div class="masthead"><h1>Odds Feed</h1><div class="dateline">2026-11-30 . WK13</div></div>
+    <div class="split-wrap">
+      <div class="split-side">
+        <div class="split-row selected">
+          <span class="m">BUF @ KC</span>
+          <span class="s"><span style="color:var(--green)">LIVE Q3 5:52</span><span>-142</span></span>
+        </div>
+        <div class="split-row">
+          <span class="m">BOS @ LAL</span>
+          <span class="s"><span>8:10 PM ET</span><span>-128</span></span>
+        </div>
+        <div class="split-row">
+          <span class="m">LAR 26 @ GB 13</span>
+          <span class="s"><span>FINAL</span><span>-165</span></span>
+        </div>
+      </div>
+      <div class="split-detail">
+        <h2>BUF @ KC</h2>
+        <div class="sub">LIVE . Q3 5:52 . matchup-adjusted for tonight's real opponent</div>
+        <div class="dtable-wrap"><table class="dtable">
+          <thead><tr><th>Player</th><th>Pos</th><th>Yds</th><th>TD</th><th>Comp/Att</th></tr></thead>
+          <tbody>
+            <tr><td class="pname">J. Allen</td><td>QB</td>
+              <td><span class="dnum">261.4</span><span class="dsub">YDS</span> <span class="dprob-high">54%</span></td>
+              <td><span class="dnum">1.9</span><span class="dsub">TD</span> <span class="dprob-high">57%</span></td>
+              <td><span class="dnum">23.1</span><span class="dsub">CMP</span> <span class="dprob-high">49%</span></td></tr>
+            <tr><td class="pname">J. Cook</td><td>RB</td>
+              <td><span class="dnum">78.3</span><span class="dsub">YDS</span> <span class="dprob-high">46%</span></td>
+              <td><span class="dnum">0.6</span><span class="dsub">TD</span> <span style="color:var(--amber)">41%</span></td>
+              <td><span class="dnum">15.8</span><span class="dsub">ATT</span> <span class="dprob-high">52%</span></td></tr>
+          </tbody>
+        </table></div>
+        <div class="feed-odds" style="border-top:1px solid var(--border1); padding-top:10px;"><span>FanDuel -142 / +120</span><span class="fair">Fair 58.6%</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ LAYOUT 4 — BOARD ══ -->
+  <section class="layout-page" id="page-board" data-layout="board">
+    <div class="masthead"><h1>Odds Feed</h1><div class="dateline">2026-11-30 . WK13</div></div>
+    <div class="board-cols">
+      <div>
+        <div class="board-col-head live-head"><span>Live</span><span>1</span></div>
+        <div class="board-tile">
+          <div class="bm">BUF @ KC</div>
+          <div class="bs">Q3 5:52</div>
+          <div class="bhi"><span>J. Allen pass yds</span><b>261.4 · 54%</b></div>
+          <div class="bhi"><span>J. Cook rush yds</span><b>78.3 · 46%</b></div>
+          <div class="bodds"><span>FD -142/+120</span><span class="fair">58.6%</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="board-col-head"><span>Upcoming</span><span>1</span></div>
+        <div class="board-tile">
+          <div class="bm">BOS @ LAL</div>
+          <div class="bs">8:10 PM ET</div>
+          <div class="bhi"><span>L. James pts</span><b>24.8 · 51%</b></div>
+          <div class="bhi"><span>L. James ast</span><b>7.2 · 55%</b></div>
+          <div class="bodds"><span>DK -128/+108</span><span class="fair">55.9%</span></div>
+        </div>
+        <div class="board-more">+ 0 more upcoming</div>
+      </div>
+      <div>
+        <div class="board-col-head"><span>Final</span><span>1</span></div>
+        <div class="board-tile">
+          <div class="bm">LAR 26 @ GB 13</div>
+          <div class="bs">Box score settled</div>
+          <div class="bhi"><span>M. Stafford pass yds</span><b>284 · final</b></div>
+          <div class="bhi"><span>M. Stafford pass TD</span><b>2 · final</b></div>
+          <div class="bodds"><span>closed -165</span><span class="fair">62.3%</span></div>
+        </div>
+        <div class="board-more">+ 14 more final</div>
+      </div>
+    </div>
+  </section>
+
+  </div>
+  <script>
+    const buttons = document.querySelectorAll('.switcher button');
+    const pages = document.querySelectorAll('.layout-page');
+    function activate(target) {
+      buttons.forEach(b => b.classList.toggle('active', b.dataset.target === target));
+      pages.forEach(p => p.classList.toggle('active', p.id === 'page-' + target));
+    }
+    buttons.forEach(b => b.addEventListener('click', () => activate(b.dataset.target)));
+    activate('grid');
+  </script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { NflGameRecord, NflPlayerProjection } from "./types";
 import { formatStartTime, formatOdds } from "./format";
 import { MovementBadge } from "./MovementBadge";
@@ -11,33 +12,34 @@ function shortName(full: string): string {
 }
 function fmtProb(n: number): string { return `${Math.round(n * 100)}%`; }
 
-// ─── Roster table ─────────────────────────────────────────────────────────────
+// ─── Player stat tiles ──────────────────────────────────────────────────────
 //
 // Column semantics are position-dependent (QB's main number is pass yards,
-// a WR's is receiving yards) -- each row carries its own labels, shown as
-// a small caption under the number so the table stays legible at a glance.
+// a WR's is receiving yards) -- each tile carries its own label, so the
+// tile row stays self-explanatory without a shared header.
 
-function StatCell({ value, label, prob }: { value: number; label: string; prob: number }) {
+function StatTile({ value, label, prob }: { value: number; label: string; prob: number }) {
   const pct = Math.round(prob * 100);
   const tier = pct >= 50 ? "prob-high" : pct >= 30 ? "prob-mid" : "prob-low";
   return (
-    <td className="stat-cell">
-      <span className="stat-proj">{value.toFixed(1)}</span>
-      <span className="stat-sublabel">{label}</span>
-      <span className={`stat-prob ${tier}`}>{fmtProb(prob)}</span>
-    </td>
+    <div className="stat-tile">
+      <span className="tile-num">{value.toFixed(1)}</span>
+      <span className="tile-lbl">{label}</span>
+      <span className={`tile-prob ${tier}`}>{fmtProb(prob)}</span>
+    </div>
   );
 }
 
-function RosterRows({ players, side }: { players: NflPlayerProjection[]; side: "home" | "away" }) {
+function RosterTiles({ players, side }: { players: NflPlayerProjection[]; side: "home" | "away" }) {
   return (
     <>
       {players.map((p) => {
         const hot = p.actualYds > 0 || p.actualTD > 0 || p.actualRecOrAtt > 0;
         return (
-          <tr key={p.id} className={hot ? "batter-hot" : ""}>
-            <td className={`bat-name bat-name--${side}`}>
+          <div className="player-tile-group" key={p.id}>
+            <div className={`tile-player-name tile-player-name--${side}`}>
               {shortName(p.name)}
+              <span className="tile-pos">{p.position}</span>
               {hot && (
                 <span className="today-line">
                   {p.actualYds} {p.ydsLabel.split(" ")[0]} Yds
@@ -45,42 +47,24 @@ function RosterRows({ players, side }: { players: NflPlayerProjection[]; side: "
                   {p.actualRecOrAtt > 0 ? ` · ${p.actualRecOrAtt} ${p.thirdLabel}` : ""}
                 </span>
               )}
-            </td>
-            <td className="bat-pos">{p.position}</td>
-            <StatCell value={p.projYds} label={p.ydsLabel} prob={p.probYds} />
-            <StatCell value={p.projTD} label={p.tdLabel} prob={p.probTD} />
-            <StatCell value={p.projRecOrAtt} label={p.thirdLabel} prob={p.probRecOrAtt} />
-          </tr>
+            </div>
+            <div className="stat-tiles">
+              <StatTile value={p.projYds} label={p.ydsLabel} prob={p.probYds} />
+              <StatTile value={p.projTD} label={p.tdLabel} prob={p.probTD} />
+              <StatTile value={p.projRecOrAtt} label={p.thirdLabel} prob={p.probRecOrAtt} />
+            </div>
+          </div>
         );
       })}
     </>
   );
 }
 
-function RosterTable({ roster, side }: { roster: NflPlayerProjection[]; side: "home" | "away" }) {
+function RosterDetail({ roster, side }: { roster: NflPlayerProjection[]; side: "home" | "away" }) {
   if (roster.length === 0) {
     return <div className="lineup-not-posted">Roster not available</div>;
   }
-  return (
-    <table className="lineup-table wnba-table">
-      <thead>
-        <tr>
-          <th>Player</th>
-          <th>Pos</th>
-          <th title="Season per-game average, position-dependent (pass/rush/rec yards)">Yds</th>
-          <th title="Season per-game average touchdowns">TD</th>
-          <th title="Completions (QB) / rush attempts (RB) / receptions (WR-TE)">Comp/Att/Rec</th>
-        </tr>
-        <tr className="subheader">
-          <th colSpan={2} />
-          <th colSpan={3}>avg/game · P(meets/beats avg tonight)</th>
-        </tr>
-      </thead>
-      <tbody>
-        <RosterRows players={roster} side={side} />
-      </tbody>
-    </table>
-  );
+  return <RosterTiles players={roster} side={side} />;
 }
 
 // ─── Odds row ─────────────────────────────────────────────────────────────────
@@ -103,6 +87,8 @@ function BookRow({ game, book }: { game: NflGameRecord; book: "FanDuel" | "Draft
 export function NflGameCard({ game }: { game: NflGameRecord }) {
   const inProgress = game.status === "Live";
   const isFinal    = game.status === "Final";
+  const [expanded, setExpanded] = useState(false);
+  const rosterCount = game.awayRoster.length + game.homeRoster.length;
 
   return (
     <div className="game-card">
@@ -137,17 +123,28 @@ export function NflGameCard({ game }: { game: NflGameRecord }) {
           Skill Players — Projected Stats
           <span className="section-note"> — avg/game · P(meets/beats avg tonight)</span>
         </div>
-        <div className="lineups-row">
-          <div className="lineup-side">
-            <div className="side-tag side-tag--away">{game.away.name}</div>
-            <RosterTable roster={game.awayRoster} side="away" />
+        <button
+          type="button"
+          className={`detail-toggle ${expanded ? "detail-toggle--open" : ""}`}
+          onClick={() => setExpanded((e) => !e)}
+          aria-expanded={expanded}
+        >
+          <span className="chev">▶</span>
+          {expanded ? "Hide player projections" : `Show player projections (${rosterCount})`}
+        </button>
+        {expanded && (
+          <div className="lineups-row">
+            <div className="lineup-side">
+              <div className="side-tag side-tag--away">{game.away.name}</div>
+              <RosterDetail roster={game.awayRoster} side="away" />
+            </div>
+            <div className="lineup-divider" />
+            <div className="lineup-side">
+              <div className="side-tag side-tag--home">{game.home.name}</div>
+              <RosterDetail roster={game.homeRoster} side="home" />
+            </div>
           </div>
-          <div className="lineup-divider" />
-          <div className="lineup-side">
-            <div className="side-tag side-tag--home">{game.home.name}</div>
-            <RosterTable roster={game.homeRoster} side="home" />
-          </div>
-        </div>
+        )}
       </section>
 
       {/* Moneyline odds */}

@@ -296,3 +296,49 @@ body {
 }
 .roster-group-label--starter { color: #e4e4e4; }
 .roster-group-label--bench { color: #3f7a9a; opacity: 0.75; }
+
+/* ── Player stat tiles (expanded detail view, Feed-style) ───────────────
+ * The dense proj/prob tables below were overwhelming at a glance for a
+ * general audience. Collapsed by default; expanding a roster/lineup
+ * section swaps the table for these big-number tiles, grouped by player,
+ * one glance per stat instead of a grid of numbers. */
+.detail-toggle {
+  background: #0a1a2c; border: 1px solid #16344a; color: #3f7a9a;
+  font-size: 11px; font-weight: 600; cursor: pointer; padding: 5px 10px;
+  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+  font-family: inherit; border-radius: 0; transition: color 0.15s, border-color 0.15s;
+}
+.detail-toggle:hover { color: #e4e4e4; border-color: #52c7ff; }
+.detail-toggle .chev { font-size: 9px; display: inline-block; transition: transform 0.15s; }
+.detail-toggle--open .chev { transform: rotate(90deg); }
+
+.player-tile-group { margin-top: 10px; }
+.player-tile-group:first-child { margin-top: 0; }
+.tile-player-name {
+  font-size: 12px; font-weight: 700; color: #e4e4e4;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px;
+}
+.tile-player-name--away { color: #fcd34d; }
+.tile-player-name--home { color: #e4e4e4; }
+.tile-pos   { font-size: 10px; color: #3f7a9a; font-weight: 400; text-transform: uppercase; }
+.tile-order { font-size: 10px; color: #3f7a9a; font-weight: 400; }
+
+.stat-tiles { display: flex; gap: 8px; flex-wrap: wrap; }
+.stat-tile {
+  background: #04080f; border: 1px solid #16344a; border-radius: 0;
+  padding: 8px 12px; min-width: 84px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.tile-num  { font-size: 18px; font-weight: 700; color: #ffffff; }
+.tile-lbl  { font-size: 9px; color: #2d5068; text-transform: uppercase; letter-spacing: 0.04em; }
+.tile-prob { font-size: 11px; font-weight: 700; margin-top: 2px; }
+
+.tile-group-heading {
+  font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em;
+  font-weight: 700; margin: 10px 0 2px;
+}
+.tile-group-heading:first-child { margin-top: 0; }
+.tile-group-heading--starter { color: #e4e4e4; }
+.tile-group-heading--bench   { color: #3f7a9a; opacity: 0.75; }
+
+.not-expanded-hint { font-size: 11px; color: #2d5068; font-style: italic; }
