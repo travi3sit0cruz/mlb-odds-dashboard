@@ -95,27 +95,29 @@ function LineupDetail({ batters, side }: { batters: BatterInfo[] | undefined; si
         const hot = b.todayH > 0 || b.todayR > 0 || b.todayHR > 0 || b.todayRBI > 0;
         return (
           <div className="player-tile-group" key={b.id}>
-            <div className={`tile-player-name tile-player-name--${side}`}>
-              <span className="tile-order">{b.battingOrder}</span>
-              {shortName(b.name)}
-              <span className="tile-pos">{b.position}</span>
-              {hot && (
-                <span className="today-line">
-                  {[
-                    b.todayH   > 0 ? `${b.todayH}H`     : null,
-                    b.todayR   > 0 ? `${b.todayR}R`     : null,
-                    b.todayHR  > 0 ? `${b.todayHR}HR`   : null,
-                    b.todayRBI > 0 ? `${b.todayRBI}RBI` : null,
-                  ].filter(Boolean).join(" ")}
-                </span>
-              )}
+            <div className="tile-row">
+              <div className={`tile-player-name tile-player-name--${side}`}>
+                <span className="tile-order">{b.battingOrder}</span>
+                {shortName(b.name)}
+                <span className="tile-pos">{b.position}</span>
+              </div>
+              <div className="stat-tiles">
+                <StatTile label="H"   proj={b.projH}   prob={b.probH}   />
+                <StatTile label="R"   proj={b.projR}   prob={b.probR}   />
+                <StatTile label="HR"  proj={b.projHR}  prob={b.probHR}  />
+                <StatTile label="RBI" proj={b.projRBI} prob={b.probRBI} />
+              </div>
             </div>
-            <div className="stat-tiles">
-              <StatTile label="H"   proj={b.projH}   prob={b.probH}   />
-              <StatTile label="R"   proj={b.projR}   prob={b.probR}   />
-              <StatTile label="HR"  proj={b.projHR}  prob={b.probHR}  />
-              <StatTile label="RBI" proj={b.projRBI} prob={b.probRBI} />
-            </div>
+            {hot && (
+              <span className="today-line">
+                {[
+                  b.todayH   > 0 ? `${b.todayH}H`     : null,
+                  b.todayR   > 0 ? `${b.todayR}R`     : null,
+                  b.todayHR  > 0 ? `${b.todayHR}HR`   : null,
+                  b.todayRBI > 0 ? `${b.todayRBI}RBI` : null,
+                ].filter(Boolean).join(" ")}
+              </span>
+            )}
           </div>
         );
       })}

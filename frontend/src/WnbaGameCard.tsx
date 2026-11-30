@@ -38,26 +38,28 @@ function RosterTiles({ players, side }: { players: WnbaPlayerProjection[]; side:
         const hot = p.simTodayPts > 0 || p.simTodayAst > 0 || p.simTodayReb > 0 || p.simToday3PM > 0;
         return (
           <div className="player-tile-group" key={p.id}>
-            <div className={`tile-player-name tile-player-name--${side}`}>
-              {shortName(p.name)}
-              <span className="tile-pos">{p.position}</span>
-              {hot && (
-                <span className="today-line today-line--sim" title="Simulated -- matchup is a synthetic daily pairing, not a real game">
-                  {[
-                    p.simTodayPts  > 0 ? `${p.simTodayPts}PTS`  : null,
-                    p.simTodayAst  > 0 ? `${p.simTodayAst}AST`  : null,
-                    p.simTodayReb  > 0 ? `${p.simTodayReb}REB`  : null,
-                    p.simToday3PM  > 0 ? `${p.simToday3PM}3PM`  : null,
-                  ].filter(Boolean).join(" ")} (sim)
-                </span>
-              )}
+            <div className="tile-row">
+              <div className={`tile-player-name tile-player-name--${side}`}>
+                {shortName(p.name)}
+                <span className="tile-pos">{p.position}</span>
+              </div>
+              <div className="stat-tiles">
+                <StatTile label="PTS" proj={p.projPts} prob={p.probPts} />
+                <StatTile label="AST" proj={p.projAst} prob={p.probAst} />
+                <StatTile label="REB" proj={p.projReb} prob={p.probReb} />
+                <StatTile label="3PM" proj={p.proj3PM} prob={p.prob3PM} />
+              </div>
             </div>
-            <div className="stat-tiles">
-              <StatTile label="PTS" proj={p.projPts} prob={p.probPts} />
-              <StatTile label="AST" proj={p.projAst} prob={p.probAst} />
-              <StatTile label="REB" proj={p.projReb} prob={p.probReb} />
-              <StatTile label="3PM" proj={p.proj3PM} prob={p.prob3PM} />
-            </div>
+            {hot && (
+              <span className="today-line today-line--sim" title="Simulated -- matchup is a synthetic daily pairing, not a real game">
+                {[
+                  p.simTodayPts  > 0 ? `${p.simTodayPts}PTS`  : null,
+                  p.simTodayAst  > 0 ? `${p.simTodayAst}AST`  : null,
+                  p.simTodayReb  > 0 ? `${p.simTodayReb}REB`  : null,
+                  p.simToday3PM  > 0 ? `${p.simToday3PM}3PM`  : null,
+                ].filter(Boolean).join(" ")} (sim)
+              </span>
+            )}
           </div>
         );
       })}

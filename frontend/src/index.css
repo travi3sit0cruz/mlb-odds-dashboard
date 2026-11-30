@@ -312,30 +312,41 @@ body {
 .detail-toggle .chev { font-size: 9px; display: inline-block; transition: transform 0.15s; }
 .detail-toggle--open .chev { transform: rotate(90deg); }
 
-.player-tile-group { margin-top: 10px; }
-.player-tile-group:first-child { margin-top: 0; }
+.player-tile-group {
+  padding: 4px 0; border-bottom: 1px solid #0d2030;
+}
+.player-tile-group:last-child { border-bottom: none; }
+.tile-row {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
 .tile-player-name {
-  font-size: 12px; font-weight: 700; color: #e4e4e4;
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px;
+  font-size: 11px; font-weight: 700; color: #e4e4e4;
+  display: flex; align-items: center; gap: 5px;
+  flex: 0 0 108px; min-width: 108px;
 }
 .tile-player-name--away { color: #fcd34d; }
 .tile-player-name--home { color: #e4e4e4; }
-.tile-pos   { font-size: 10px; color: #3f7a9a; font-weight: 400; text-transform: uppercase; }
-.tile-order { font-size: 10px; color: #3f7a9a; font-weight: 400; }
+.tile-pos   { font-size: 9px; color: #3f7a9a; font-weight: 400; text-transform: uppercase; }
+.tile-order { font-size: 9px; color: #3f7a9a; font-weight: 400; }
 
-.stat-tiles { display: flex; gap: 8px; flex-wrap: wrap; }
+.stat-tiles { display: flex; gap: 5px; flex-wrap: wrap; flex: 1 1 180px; }
 .stat-tile {
   background: #04080f; border: 1px solid #16344a; border-radius: 0;
-  padding: 8px 12px; min-width: 84px;
-  display: flex; flex-direction: column; gap: 2px;
+  padding: 3px 7px; min-width: 52px;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px;
 }
-.tile-num  { font-size: 18px; font-weight: 700; color: #ffffff; }
-.tile-lbl  { font-size: 9px; color: #2d5068; text-transform: uppercase; letter-spacing: 0.04em; }
-.tile-prob { font-size: 11px; font-weight: 700; margin-top: 2px; }
+.tile-num  { font-size: 13px; font-weight: 700; color: #ffffff; }
+.tile-lbl  { order: -1; width: 100%; font-size: 8px; color: #2d5068; text-transform: uppercase; letter-spacing: 0.03em; }
+.tile-prob { font-size: 9px; font-weight: 700; }
+
+/* Hot "stat so far tonight" badge now sits on its own line under the row
+ * (only rendered when a player actually has live/sim progress) rather
+ * than competing for space inside the fixed-width name column. */
+.player-tile-group .today-line { margin-top: 3px; margin-left: 0; }
 
 .tile-group-heading {
   font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em;
-  font-weight: 700; margin: 10px 0 2px;
+  font-weight: 700; margin: 6px 0 1px;
 }
 .tile-group-heading:first-child { margin-top: 0; }
 .tile-group-heading--starter { color: #e4e4e4; }

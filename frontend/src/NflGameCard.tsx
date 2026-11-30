@@ -37,22 +37,24 @@ function RosterTiles({ players, side }: { players: NflPlayerProjection[]; side: 
         const hot = p.actualYds > 0 || p.actualTD > 0 || p.actualRecOrAtt > 0;
         return (
           <div className="player-tile-group" key={p.id}>
-            <div className={`tile-player-name tile-player-name--${side}`}>
-              {shortName(p.name)}
-              <span className="tile-pos">{p.position}</span>
-              {hot && (
-                <span className="today-line">
-                  {p.actualYds} {p.ydsLabel.split(" ")[0]} Yds
-                  {p.actualTD > 0 ? ` · ${p.actualTD} TD` : ""}
-                  {p.actualRecOrAtt > 0 ? ` · ${p.actualRecOrAtt} ${p.thirdLabel}` : ""}
-                </span>
-              )}
+            <div className="tile-row">
+              <div className={`tile-player-name tile-player-name--${side}`}>
+                {shortName(p.name)}
+                <span className="tile-pos">{p.position}</span>
+              </div>
+              <div className="stat-tiles">
+                <StatTile value={p.projYds} label={p.ydsLabel} prob={p.probYds} />
+                <StatTile value={p.projTD} label={p.tdLabel} prob={p.probTD} />
+                <StatTile value={p.projRecOrAtt} label={p.thirdLabel} prob={p.probRecOrAtt} />
+              </div>
             </div>
-            <div className="stat-tiles">
-              <StatTile value={p.projYds} label={p.ydsLabel} prob={p.probYds} />
-              <StatTile value={p.projTD} label={p.tdLabel} prob={p.probTD} />
-              <StatTile value={p.projRecOrAtt} label={p.thirdLabel} prob={p.probRecOrAtt} />
-            </div>
+            {hot && (
+              <span className="today-line">
+                {p.actualYds} {p.ydsLabel.split(" ")[0]} Yds
+                {p.actualTD > 0 ? ` · ${p.actualTD} TD` : ""}
+                {p.actualRecOrAtt > 0 ? ` · ${p.actualRecOrAtt} ${p.thirdLabel}` : ""}
+              </span>
+            )}
           </div>
         );
       })}
