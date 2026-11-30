@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tile Variant Mockups</title>
+<style>
+  :root {
+    --bg0:#04080f; --bg1:#060e18; --bg2:#081420; --border0:#16344a; --border1:#0d2030;
+    --bright:#ffffff; --main:#e4e4e4; --dim:#3f7a9a; --dimmer:#2d5068;
+    --green:#4ade80; --amber:#facc15; --away:#fcd34d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin:0; font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    background:var(--bg0); color:var(--main);
+    background-image: repeating-linear-gradient(0deg, rgba(82,199,255,0.035) 0px, rgba(82,199,255,0.035) 1px, transparent 1px, transparent 3px);
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 18px; color: var(--bright); margin: 0 0 4px; }
+  h1::before { content: "> "; opacity: .55; }
+  .sub { font-size: 12px; color: var(--dim); margin-bottom: 20px; }
+
+  .tabs { display:flex; gap:4px; margin-bottom:18px; border-bottom:1px solid var(--border0); padding-bottom:0; flex-wrap:wrap; }
+  .tab-btn {
+    background:none; border:1px solid transparent; border-bottom:none; cursor:pointer;
+    padding:8px 16px; font-size:12px; font-weight:600; color:var(--dim); font-family:inherit;
+  }
+  .tab-btn:hover { color:var(--main); background:#0a1a2c; }
+  .tab-btn.active { color:var(--bg0); background:var(--main); border-color:var(--border0); }
+  .variant-page { display:none; }
+  .variant-page.active { display:block; }
+
+  .note {
+    font-size:11px; color:var(--dimmer); margin-bottom:14px; line-height:1.5;
+    border-left: 2px solid var(--border0); padding-left: 10px;
+  }
+  .card {
+    background: var(--bg1); border:1px solid var(--border0); padding:14px;
+  }
+  .section-label { font-size:10px; text-transform:uppercase; letter-spacing:.07em; color:var(--dim); font-weight:700; margin-bottom:8px; }
+  .height-readout { font-size:11px; color:var(--amber); margin-top:10px; }
+
+  /* ════════ VARIANT A — current baseline (shipped) ════════ */
+  [data-v="a"] .row { display:flex; align-items:center; gap:10px; padding:4px 0; border-bottom:1px solid var(--border1); flex-wrap:wrap; }
+  [data-v="a"] .name { flex:0 0 108px; min-width:108px; font-weight:700; font-size:11px; color:var(--main); }
+  [data-v="a"] .pos { font-size:9px; color:var(--dim); text-transform:uppercase; margin-left:5px; }
+  [data-v="a"] .tiles { display:flex; gap:5px; flex-wrap:wrap; flex:1 1 180px; }
+  [data-v="a"] .tile { background:var(--bg0); border:1px solid var(--border0); padding:3px 7px; min-width:52px; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px; }
+  [data-v="a"] .lbl { order:-1; width:100%; font-size:8px; color:var(--dimmer); text-transform:uppercase; }
+  [data-v="a"] .num { font-size:13px; font-weight:700; color:var(--bright); }
+  [data-v="a"] .prob { font-size:9px; font-weight:700; }
+
+  /* ════════ VARIANT B — inline sentence (no boxes, max density) ════════ */
+  [data-v="b"] .row { display:flex; align-items:baseline; gap:12px; padding:6px 0; border-bottom:1px solid var(--border1); flex-wrap:wrap; }
+  [data-v="b"] .name { flex:0 0 108px; min-width:108px; font-weight:700; font-size:11px; color:var(--main); }
+  [data-v="b"] .pos { font-size:9px; color:var(--dim); text-transform:uppercase; margin-left:5px; }
+  [data-v="b"] .stats { font-size:12px; color:var(--main); flex:1 1 auto; }
+  [data-v="b"] .stats .num { color:var(--bright); font-weight:700; }
+  [data-v="b"] .stats .lbl { color:var(--dimmer); font-size:10px; text-transform:uppercase; margin:0 2px; }
+  [data-v="b"] .stats .sep { color:var(--border0); margin: 0 10px; }
+
+  /* ════════ VARIANT C — probability-tinted single-line pill ════════ */
+  [data-v="c"] .row { display:flex; align-items:center; gap:8px; padding:5px 0; border-bottom:1px solid var(--border1); flex-wrap:wrap; }
+  [data-v="c"] .name { flex:0 0 108px; min-width:108px; font-weight:700; font-size:11px; color:var(--main); }
+  [data-v="c"] .pos { font-size:9px; color:var(--dim); text-transform:uppercase; margin-left:5px; }
+  [data-v="c"] .tiles { display:flex; gap:5px; flex-wrap:wrap; flex:1 1 180px; }
+  [data-v="c"] .tile { border:1px solid var(--border0); padding:3px 8px; display:flex; align-items:center; gap:6px; }
+  [data-v="c"] .tile.tier-high { background: rgba(74,222,128,0.09); border-color:#1a4a28; }
+  [data-v="c"] .tile.tier-mid  { background: rgba(250,204,21,0.08); border-color:#4a3a0a; }
+  [data-v="c"] .tile.tier-low  { background: rgba(63,122,154,0.07); }
+  [data-v="c"] .num { font-size:13px; font-weight:700; color:var(--bright); }
+  [data-v="c"] .lbl { font-size:8px; color:var(--dimmer); text-transform:uppercase; }
+  [data-v="c"] .prob { font-size:10px; font-weight:700; margin-left:4px; }
+
+  /* ════════ VARIANT D — borderless divided columns (lighter visual noise) ════════ */
+  [data-v="d"] .row { display:flex; align-items:center; gap:0; padding:6px 0; border-bottom:1px solid var(--border1); }
+  [data-v="d"] .name { flex:0 0 108px; min-width:108px; font-weight:700; font-size:11px; color:var(--main); }
+  [data-v="d"] .pos { font-size:9px; color:var(--dim); text-transform:uppercase; margin-left:5px; }
+  [data-v="d"] .tiles { display:flex; flex-wrap:wrap; flex:1 1 180px; }
+  [data-v="d"] .tile { display:flex; flex-direction:column; align-items:center; padding:0 12px; border-left:1px solid var(--border0); }
+  [data-v="d"] .tile:first-child { border-left:none; padding-left:0; }
+  [data-v="d"] .num{font-size:13px;font-weight:700;color:var(--bright);}
+  [data-v="d"] .lbl{font-size:8px;color:var(--dimmer);text-transform:uppercase;}
+  [data-v="d"] .prob{font-size:9px;font-weight:700;}
+
+  .prob-high { color: var(--green); }
+  .prob-mid  { color: var(--amber); }
+  .prob-low  { color: var(--dim); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Player-Tile Variants</h1>
+  <div class="sub">Same 4 players, same data, 4 different tile treatments — click a tab to compare</div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-target="a">A · Current (shipped)</button>
+    <button class="tab-btn" data-target="b">B · Inline sentence</button>
+    <button class="tab-btn" data-target="c">C · Tinted pill</button>
+    <button class="tab-btn" data-target="d">D · Borderless columns</button>
+  </div>
+
+  <!-- VARIANT A -->
+  <div class="variant-page active" data-v="a">
+    <div class="note">What's live right now: boxed tiles, label on its own top line inside the box, number+probability below it.</div>
+    <div class="card">
+      <div class="section-label">Starters</div>
+      <div class="row">
+        <div class="name">A. Davis<span class="pos">F</span></div>
+        <div class="tiles">
+          <div class="tile"><span class="num">19.7</span><span class="lbl">PTS</span><span class="prob prob-mid">45%</span></div>
+          <div class="tile"><span class="num">2.8</span><span class="lbl">AST</span><span class="prob prob-high">53%</span></div>
+          <div class="tile"><span class="num">11.1</span><span class="lbl">REB</span><span class="prob prob-mid">43%</span></div>
+          <div class="tile"><span class="num">0.5</span><span class="lbl">3PM</span><span class="prob prob-mid">37%</span></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="name">K. George<span class="pos">F</span></div>
+        <div class="tiles">
+          <div class="tile"><span class="num">14.3</span><span class="lbl">PTS</span><span class="prob prob-mid">43%</span></div>
+          <div class="tile"><span class="num">4.5</span><span class="lbl">AST</span><span class="prob prob-low">46%</span></div>
+          <div class="tile"><span class="num">5.1</span><span class="lbl">REB</span><span class="prob prob-low">39%</span></div>
+          <div class="tile"><span class="num">2.1</span><span class="lbl">3PM</span><span class="prob prob-low">35%</span></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="name">B. Carrington<span class="pos">G</span></div>
+        <div class="tiles">
+          <div class="tile"><span class="num">10.3</span><span class="lbl">PTS</span><span class="prob prob-low">42%</span></div>
+          <div class="tile"><span class="num">4.6</span><span class="lbl">AST</span><span class="prob prob-mid">49%</span></div>
+          <div class="tile"><span class="num">3.4</span><span class="lbl">REB</span><span class="prob prob-mid">44%</span></div>
+          <div class="tile"><span class="num">2.1</span><span class="lbl">3PM</span><span class="prob prob-low">35%</span></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="name">D. Ayton<span class="pos">C</span></div>
+        <div class="tiles">
+          <div class="tile"><span class="num">12.0</span><span class="lbl">PTS</span><span class="prob prob-mid">47%</span></div>
+          <div class="tile"><span class="num">0.8</span><span class="lbl">AST</span><span class="prob prob-high">54%</span></div>
+          <div class="tile"><span class="num">8.0</span><span class="lbl">REB</span><span class="prob prob-high">51%</span></div>
+          <div class="tile"><span class="num">0.0</span><span class="lbl">3PM</span><span class="prob prob-high">100%</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="height-readout">~48px per player row (measured live)</div>
+  </div>
+
+  <!-- VARIANT B -->
+  <div class="variant-page" data-v="b">
+    <div class="note">No boxes at all — reads like a stat line, not a grid. Fastest to scan down a long roster, but loses the "glanceable number" visual weight tiles give you; closest to the old table in spirit, just restyled.</div>
+    <div class="card">
+      <div class="section-label">Starters</div>
+      <div class="row">
+        <div class="name">A. Davis<span class="pos">F</span></div>
+        <div class="stats">
+          <span class="num">19.7</span><span class="lbl">PTS</span><span class="prob-mid">45%</span><span class="sep">·</span>
+          <span class="num">2.8</span><span class="lbl">AST</span><span class="prob-high">53%</span><span class="sep">·</span>
+          <span class="num">11.1</span><span class="lbl">REB</span><span class="prob-mid">43%</span><span class="sep">·</span>
+          <span class="num">0.5</span><span class="lbl">3PM</span><span class="prob-mid">37%</span>
+        </div>
+      </div>
+      <div class="row">
+        <div class="name">K. George<span class="pos">F</span></div>
+        <div class="stats">
+          <span class="num">14.3</span><span class="lbl">PTS</span><span class="prob-mid">43%</span><span class="sep">·</span>
+          <span class="num">4.5</span><span class="lbl">AST</span><span class="prob-low">46%</span><span class="sep">·</span>
+          <span class="num">5.1</span><span class="lbl">REB</span><span class="prob-low">39%</span><span class="sep">·</span>
+          <span class="num">2.1</span><span class="lbl">3PM</span><span class="prob-low">35%</span>
+        </div>
+      </div>
+      <div class="row">
+        <div class="name">B. Carrington<span class="pos">G</span></div>
+        <div class="stats">
+          <span class="num">10.3</span><span class="lbl">PTS</span><span class="prob-low">42%</span><span class="sep">·</span>
+          <span class="num">4.6</span><span class="lbl">AST</span><span class="prob-mid">49%</span><span class="sep">·</span>
+          <span class="num">3.4</span><span class="lbl">REB</span><span class="prob-mid">44%</span><span class="sep">·</span>
+          <span class="num">2.1</span><span class="lbl">3PM</span><span class="prob-low">35%</span>
+        </div>
+      </div>
+      <div class="row">
+        <div class="name">D. Ayton<span class="pos">C</span></div>
+        <div class="stats">
+          <span class="num">12.0</span><span class="lbl">PTS</span><span class="prob-mid">47%</span><span class="sep">·</span>
+          <span class="num">0.8</span><span class="lbl">AST</span><span class="prob-high">54%</span><span class="sep">·</span>
+          <span class="num">8.0</span><span class="lbl">REB</span><span class="prob-high">51%</span><span class="sep">·</span>
+          <span class="num">0.0</span><span class="lbl">3PM</span><span class="prob-high">100%</span>
+        </div>
+      </div>
+    </div>
+    <div class="height-readout">~34px per player row (one line, no box padding)</div>
+  </div>
+
+  <!-- VARIANT C -->
+  <div class="variant-page" data-v="c">
+    <div class="note">Same box shape as current, but flattened to one line per tile (label+number+% side by side) and the box itself gets a faint color wash matching the probability tier — green/amber/blue tint, not just colored text. Extra at-a-glance signal without extra height.</div>
+    <div class="card">
+      <div class="section-label">Starters</div>
+      <div class="row">
+        <div class="name">A. Davis<span class="pos">F</span></div>
+        <div class="tiles">
+          <div class="tile tier-mid"><span class="num">19.7</span><span class="lbl">PTS</span><span class="prob prob-mid">45%</span></div>
+          <div class="tile tier-high"><span class="num">2.8</span><span class="lbl">AST</span><span class="prob prob-high">53%</span></div>
+          <div class="tile tier-mid"><span class="num">11.1</span><span class="lbl">REB</span><span class="prob prob-mid">43%</span></div>
+          <div class="tile tier-mid"><span class="num">0.5</span><span class="lbl">3PM</span><span class="prob prob-mid">37%</span></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="name">K. George<span class="pos">F</span></div>
+        <div class="tiles">
+          <div class="tile tier-mid"><span class="num">14.3</span><span class="lbl">PTS</span><span class="prob prob-mid">43%</span></div>
+          <div class="tile tier-low"><span class="num">4.5</span><span class="lbl">AST</span><span class="prob prob-low">46%</span></div>
+          <div class="tile tier-low"><span class="num">5.1</span><span class="lbl">REB</span><span class="prob prob-low">39%</span></div>
+          <div class="tile tier-low"><span class="num">2.1</span><span class="lbl">3PM</span><span class="prob prob-low">35%</span></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="name">B. Carrington<span class="pos">G</span></div>
+        <div class="tiles">
+          <div class="tile tier-low"><span class="num">10.3</span><span class="lbl">PTS</span><span class="prob prob-low">42%</span></div>
+          <div class="tile tier-mid"><span class="num">4.6</span><span class="lbl">AST</span><span class="prob prob-mid">49%</span></div>
+          <div class="tile tier-mid"><span class="num">3.4</span><span class="lbl">REB</span><span class="prob prob-mid">44%</span></div>
+          <div class="tile tier-low"><span class="num">2.1</span><span class="lbl">3PM</span><span class="prob prob-low">35%</span></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="name">D. Ayton<span class="pos">C</span></div>
+        <div class="tiles">
+          <div class="tile tier-mid"><span class="num">12.0</span><span class="lbl">PTS</span><span class="prob prob-mid">47%</span></div>
+          <div class="tile tier-high"><span class="num">0.8</span><span class="lbl">AST</span><span class="prob prob-high">54%</span></div>
+          <div class="tile tier-high"><span class="num">8.0</span><span class="lbl">REB</span><span class="prob prob-high">51%</span></div>
+          <div class="tile tier-high"><span class="num">0.0</span><span class="lbl">3PM</span><span class="prob prob-high">100%</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="height-readout">~30px per player row (single-line tiles)</div>
+  </div>
+
+  <!-- VARIANT D -->
+  <div class="variant-page" data-v="d">
+    <div class="note">Keeps the current 3-line-per-tile layout (so just as tall as the shipped version), but strips the per-tile box background/border entirely — stats are separated only by a thin vertical rule. Quieter, less "boxy," closer to a dense stat strip than a row of buttons.</div>
+    <div class="card">
+      <div class="section-label">Starters</div>
+      <div class="row">
+        <div class="name">A. Davis<span class="pos">F</span></div>
+        <div class="tiles">
+          <div class="tile"><span class="num">19.7</span><span class="lbl">PTS</span><span class="prob prob-mid">45%</span></div>
+          <div class="tile"><span class="num">2.8</span><span class="lbl">AST</span><span class="prob prob-high">53%</span></div>
+          <div class="tile"><span class="num">11.1</span><span class="lbl">REB</span><span class="prob prob-mid">43%</span></div>
+          <div class="tile"><span class="num">0.5</span><span class="lbl">3PM</span><span class="prob prob-mid">37%</span></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="name">K. George<span class="pos">F</span></div>
+        <div class="tiles">
+          <div class="tile"><span class="num">14.3</span><span class="lbl">PTS</span><span class="prob prob-mid">43%</span></div>
+          <div class="tile"><span class="num">4.5</span><span class="lbl">AST</span><span class="prob prob-low">46%</span></div>
+          <div class="tile"><span class="num">5.1</span><span class="lbl">REB</span><span class="prob prob-low">39%</span></div>
+          <div class="tile"><span class="num">2.1</span><span class="lbl">3PM</span><span class="prob prob-low">35%</span></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="name">B. Carrington<span class="pos">G</span></div>
+        <div class="tiles">
+          <div class="tile"><span class="num">10.3</span><span class="lbl">PTS</span><span class="prob prob-low">42%</span></div>
+          <div class="tile"><span class="num">4.6</span><span class="lbl">AST</span><span class="prob prob-mid">49%</span></div>
+          <div class="tile"><span class="num">3.4</span><span class="lbl">REB</span><span class="prob prob-mid">44%</span></div>
+          <div class="tile"><span class="num">2.1</span><span class="lbl">3PM</span><span class="prob prob-low">35%</span></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="name">D. Ayton<span class="pos">C</span></div>
+        <div class="tiles">
+          <div class="tile"><span class="num">12.0</span><span class="lbl">PTS</span><span class="prob prob-mid">47%</span></div>
+          <div class="tile"><span class="num">0.8</span><span class="lbl">AST</span><span class="prob prob-high">54%</span></div>
+          <div class="tile"><span class="num">8.0</span><span class="lbl">REB</span><span class="prob prob-high">51%</span></div>
+          <div class="tile"><span class="num">0.0</span><span class="lbl">3PM</span><span class="prob prob-high">100%</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="height-readout">~44px per player row (no box padding, same 3-line content)</div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.variant-page').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelector('.variant-page[data-v="' + btn.dataset.target + '"]').classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

@@ -22,7 +22,7 @@ function StatTile({ value, label, prob }: { value: number; label: string; prob: 
   const pct = Math.round(prob * 100);
   const tier = pct >= 50 ? "prob-high" : pct >= 30 ? "prob-mid" : "prob-low";
   return (
-    <div className="stat-tile">
+    <div className={`stat-tile ${tier}`}>
       <span className="tile-num">{value.toFixed(1)}</span>
       <span className="tile-lbl">{label}</span>
       <span className={`tile-prob ${tier}`}>{fmtProb(prob)}</span>
