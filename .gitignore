@@ -18,3 +18,4 @@ Thumbs.db
 
 # Auto-restart watchdog logs (local machine state, not meant for version control)
 scripts/logs/
+design/server.log

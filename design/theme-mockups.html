@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Odds Dashboard — Theme Mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,400..600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400&family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500;700&family=Anton&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { min-height: 100vh; transition: background .25s, color .25s; }
+
+  /* ── Switcher chrome (not part of any theme) ───────────────────────── */
+  .switcher {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; gap: 8px; padding: 10px 16px;
+    background: #111; border-bottom: 2px solid #333;
+    font-family: system-ui, sans-serif;
+  }
+  .switcher button {
+    appearance: none; border: 1px solid #444; background: #1c1c1c; color: #ccc;
+    padding: 7px 14px; border-radius: 6px; font-size: 13px; cursor: pointer;
+    font-weight: 600; letter-spacing: 0.02em;
+  }
+  .switcher button.active { background: #fff; color: #111; border-color: #fff; }
+
+  .stage { padding: 0; }
+  .theme-page { display: none; padding: clamp(20px, 4vw, 56px); }
+  .theme-page.active { display: block; }
+
+  /* shared layout skeleton (each theme overrides visuals, not structure) */
+  .tabrow { display: flex; gap: 6px; flex-wrap: wrap; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: clamp(16px, 2vw, 28px); align-items: start; }
+  .rows td, .rows th { padding: 6px 8px; }
+  .rows { width: 100%; border-collapse: collapse; }
+
+  /* ════════════════════════════════════════════════════════════════════
+     THEME 1 — "WIRE SERVICE"  (light, editorial broadsheet)
+     ════════════════════════════════════════════════════════════════════ */
+  [data-theme="wire"] {
+    background: #f3efe4; color: #1a1a16;
+    font-family: "Source Serif 4", serif;
+  }
+  [data-theme="wire"] .masthead {
+    border-top: 4px solid #1a1a16; border-bottom: 1px solid #1a1a16;
+    padding: 18px 0 10px; margin-bottom: 18px;
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  [data-theme="wire"] .masthead h1 {
+    font-family: "Fraunces", serif; font-weight: 600; font-size: clamp(28px, 4vw, 44px);
+    margin: 0; letter-spacing: -0.01em;
+  }
+  [data-theme="wire"] .masthead .dateline {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #6b6354;
+  }
+  [data-theme="wire"] .tabrow { border-bottom: 1px solid #1a1a16; margin-bottom: 22px; padding-bottom: 0; }
+  [data-theme="wire"] .tabrow button {
+    background: none; border: none; font-family: "Fraunces", serif; font-size: 15px;
+    padding: 8px 14px 10px; color: #6b6354; cursor: pointer; border-bottom: 3px solid transparent;
+  }
+  [data-theme="wire"] .tabrow button.on { color: #1a1a16; border-color: #a31f1f; font-style: italic; }
+  [data-theme="wire"] .card {
+    background: transparent; border: none; border-top: 3px double #1a1a16; padding-top: 14px;
+  }
+  [data-theme="wire"] .matchup {
+    font-family: "Fraunces", serif; font-size: 22px; font-weight: 600; margin: 0 0 2px;
+  }
+  [data-theme="wire"] .dek { font-size: 12px; color: #6b6354; font-style: italic; margin-bottom: 10px; }
+  [data-theme="wire"] .status-pill {
+    font-family: "Fraunces", serif; font-style: italic; font-size: 11px; color: #a31f1f;
+  }
+  [data-theme="wire"] .rows { font-size: 13px; }
+  [data-theme="wire"] .rows th {
+    text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: #6b6354; border-bottom: 1px solid #1a1a16; font-weight: 600;
+  }
+  [data-theme="wire"] .rows td { border-bottom: 1px solid #ddd5c2; font-size: 13px; }
+  [data-theme="wire"] .pname { font-weight: 600; }
+  [data-theme="wire"] .pstat-num { font-family: "Fraunces", serif; font-weight: 600; }
+  [data-theme="wire"] .pstat-sub { display: block; font-size: 10px; color: #6b6354; font-style: italic; }
+  [data-theme="wire"] .prob-high { color: #1f6b2f; }
+  [data-theme="wire"] .prob-low { color: #a31f1f; }
+  [data-theme="wire"] .odds-strip {
+    margin-top: 14px; display: flex; justify-content: space-between; border-top: 1px solid #1a1a16;
+    padding-top: 8px; font-size: 12px; color: #6b6354;
+  }
+  [data-theme="wire"] .odds-strip b { color: #1a1a16; font-family: "Fraunces", serif; }
+  [data-theme="wire"] .flag {
+    font-size: 10px; color: #8a6d2f; font-style: italic;
+  }
+
+  /* ════════════════════════════════════════════════════════════════════
+     THEME 2 — "VEGAS NIGHT"  (burgundy + gold, art-deco casino)
+     ════════════════════════════════════════════════════════════════════ */
+  [data-theme="vegas"] {
+    background: radial-gradient(ellipse at top, #2b0f14 0%, #170a0c 60%, #0d0607 100%);
+    color: #e9d8b8; font-family: "Cormorant Garamond", serif;
+  }
+  [data-theme="vegas"] .masthead {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px 22px; margin-bottom: 22px; border: 1px solid #a9842f;
+    position: relative;
+  }
+  [data-theme="vegas"] .masthead::before, [data-theme="vegas"] .masthead::after {
+    content: ""; position: absolute; width: 10px; height: 10px; border: 1px solid #a9842f;
+    top: -5px; transform: rotate(45deg); background: #170a0c;
+  }
+  [data-theme="vegas"] .masthead::before { left: -5px; }
+  [data-theme="vegas"] .masthead::after { right: -5px; }
+  [data-theme="vegas"] .masthead h1 {
+    font-family: "Cinzel", serif; font-weight: 700; font-size: clamp(20px, 3vw, 30px);
+    margin: 0; color: #e9d8b8; letter-spacing: 0.06em;
+  }
+  [data-theme="vegas"] .dateline { font-size: 11px; letter-spacing: 0.15em; color: #a9842f; text-transform: uppercase; }
+  [data-theme="vegas"] .tabrow { margin-bottom: 24px; }
+  [data-theme="vegas"] .tabrow button {
+    background: none; border: 1px solid #5a3a28; color: #b89a6e; font-family: "Cinzel", serif;
+    font-size: 12px; letter-spacing: 0.08em; padding: 7px 16px; cursor: pointer;
+  }
+  [data-theme="vegas"] .tabrow button.on { background: #a9842f; color: #170a0c; border-color: #a9842f; }
+  [data-theme="vegas"] .card {
+    background: linear-gradient(160deg, #22100f 0%, #180b0c 100%);
+    border: 1px solid #5a3a28; padding: 20px; position: relative;
+  }
+  [data-theme="vegas"] .card::before {
+    content: ""; position: absolute; inset: 6px; border: 1px solid #3d2518; pointer-events: none;
+  }
+  [data-theme="vegas"] .matchup { font-family: "Cinzel", serif; font-size: 19px; color: #f0e2c4; margin: 0 0 4px; font-weight: 500; }
+  [data-theme="vegas"] .dek { font-size: 12px; color: #8c7250; margin-bottom: 12px; }
+  [data-theme="vegas"] .status-pill {
+    font-family: "Cinzel", serif; font-size: 10px; letter-spacing: 0.1em; color: #c9933f;
+    border: 1px solid #5a3a28; padding: 3px 10px; text-transform: uppercase;
+  }
+  [data-theme="vegas"] .rows { font-size: 14px; }
+  [data-theme="vegas"] .rows th {
+    text-align: left; font-family: "Cinzel", serif; font-size: 9px; letter-spacing: 0.1em;
+    color: #8c7250; text-transform: uppercase; border-bottom: 1px solid #5a3a28; font-weight: 500;
+  }
+  [data-theme="vegas"] .rows td { border-bottom: 1px solid #2a1715; }
+  [data-theme="vegas"] .pname { color: #e9d8b8; font-weight: 600; }
+  [data-theme="vegas"] .pstat-num { font-family: "Cinzel", serif; color: #c9933f; font-size: 15px; }
+  [data-theme="vegas"] .pstat-sub { display: block; font-size: 10px; color: #6e5a40; }
+  [data-theme="vegas"] .prob-high { color: #7fae6b; }
+  [data-theme="vegas"] .prob-low { color: #b05454; }
+  [data-theme="vegas"] .odds-strip {
+    margin-top: 16px; display: flex; justify-content: space-between; border-top: 1px solid #5a3a28;
+    padding-top: 10px; font-size: 13px; color: #8c7250;
+  }
+  [data-theme="vegas"] .odds-strip b { color: #e9d8b8; font-family: "Cinzel", serif; }
+  [data-theme="vegas"] .flag { font-size: 10px; color: #7a6136; }
+
+  /* ════════════════════════════════════════════════════════════════════
+     THEME 3 — "AMBER TERMINAL"  (phosphor CRT, trading-desk odds board)
+     ════════════════════════════════════════════════════════════════════ */
+  [data-theme="term"] {
+    background: #0a0905; color: #ffb30a; font-family: "JetBrains Mono", monospace;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,179,10,0.03) 0px, rgba(255,179,10,0.03) 1px, transparent 1px, transparent 3px);
+  }
+  [data-theme="term"] .masthead {
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-bottom: 1px solid #4a3400; padding-bottom: 10px; margin-bottom: 18px;
+  }
+  [data-theme="term"] .masthead h1 {
+    font-size: 16px; margin: 0; letter-spacing: 0.02em; font-weight: 700;
+    text-shadow: 0 0 6px rgba(255,179,10,0.6);
+  }
+  [data-theme="term"] .masthead h1::before { content: "> "; opacity: 0.6; }
+  [data-theme="term"] .dateline { font-size: 11px; color: #8a6300; }
+  [data-theme="term"] .tabrow { margin-bottom: 18px; gap: 2px; }
+  [data-theme="term"] .tabrow button {
+    background: #140f00; border: 1px solid #4a3400; color: #b98900; font-family: "JetBrains Mono", monospace;
+    font-size: 11px; padding: 6px 12px; cursor: pointer;
+  }
+  [data-theme="term"] .tabrow button.on { background: #ffb30a; color: #0a0905; border-color: #ffb30a; }
+  [data-theme="term"] .card {
+    background: #0e0b00; border: 1px solid #4a3400; padding: 14px 16px;
+  }
+  [data-theme="term"] .matchup { font-size: 14px; font-weight: 700; margin: 0 0 3px; text-transform: uppercase; }
+  [data-theme="term"] .dek { font-size: 11px; color: #8a6300; margin-bottom: 10px; }
+  [data-theme="term"] .status-pill {
+    font-size: 10px; color: #ffb30a; border: 1px solid #4a3400; padding: 2px 8px;
+  }
+  [data-theme="term"] .status-pill.live { color: #4affb0; border-color: #1a5a3e; animation: blink 1.4s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0.35; } }
+  [data-theme="term"] .rows { font-size: 12px; }
+  [data-theme="term"] .rows th {
+    text-align: left; font-size: 10px; color: #8a6300; border-bottom: 1px dashed #4a3400; font-weight: 500;
+  }
+  [data-theme="term"] .rows td { border-bottom: 1px solid #1c1500; }
+  [data-theme="term"] .pname::before { content: "· "; color: #4a3400; }
+  [data-theme="term"] .pname { color: #ffd766; }
+  [data-theme="term"] .pstat-num { color: #ffb30a; font-weight: 700; }
+  [data-theme="term"] .pstat-sub { display: block; font-size: 9px; color: #6e5100; }
+  [data-theme="term"] .prob-high { color: #4affb0; }
+  [data-theme="term"] .prob-low { color: #ff5a5a; }
+  [data-theme="term"] .odds-strip {
+    margin-top: 12px; display: flex; justify-content: space-between; border-top: 1px dashed #4a3400;
+    padding-top: 8px; font-size: 11px; color: #8a6300;
+  }
+  [data-theme="term"] .odds-strip b { color: #ffb30a; }
+  [data-theme="term"] .flag { font-size: 10px; color: #6e5100; }
+
+  /* ════════════════════════════════════════════════════════════════════
+     THEME 4 — "FIELD TURF"  (stadium scoreboard, bold color blocking)
+     ════════════════════════════════════════════════════════════════════ */
+  [data-theme="turf"] {
+    background: #0e1710; color: #f2f5ef; font-family: "Barlow Condensed", sans-serif;
+  }
+  [data-theme="turf"] .masthead {
+    background: #e8ff5b; color: #0e1710; padding: 16px 22px; margin-bottom: 20px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  [data-theme="turf"] .masthead h1 {
+    font-family: "Anton", sans-serif; font-size: clamp(22px, 3vw, 32px); margin: 0;
+    text-transform: uppercase; letter-spacing: 0.01em;
+  }
+  [data-theme="turf"] .dateline { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 13px; text-transform: uppercase; }
+  [data-theme="turf"] .tabrow { margin-bottom: 20px; }
+  [data-theme="turf"] .tabrow button {
+    background: #16231a; border: none; color: #9fb79b; font-family: "Anton", sans-serif;
+    font-size: 13px; letter-spacing: 0.02em; padding: 10px 16px; cursor: pointer; text-transform: uppercase;
+  }
+  [data-theme="turf"] .tabrow button.on { background: #e8ff5b; color: #0e1710; }
+  [data-theme="turf"] .card { background: #16231a; border: none; padding: 18px; }
+  [data-theme="turf"] .matchup {
+    font-family: "Anton", sans-serif; font-size: 24px; margin: 0 0 2px; text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+  [data-theme="turf"] .dek { font-size: 12px; color: #9fb79b; margin-bottom: 12px; font-weight: 600; }
+  [data-theme="turf"] .status-pill {
+    font-family: "Anton", sans-serif; font-size: 11px; background: #0e1710; color: #e8ff5b;
+    padding: 4px 12px; text-transform: uppercase;
+  }
+  [data-theme="turf"] .status-pill.live { background: #ff4d4d; color: #0e1710; }
+  [data-theme="turf"] .rows { font-size: 13px; }
+  [data-theme="turf"] .rows th {
+    text-align: left; font-family: "Anton", sans-serif; font-size: 11px; color: #9fb79b;
+    text-transform: uppercase; border-bottom: 2px solid #0e1710; font-weight: 400;
+  }
+  [data-theme="turf"] .rows td { border-bottom: 1px solid #1f2e23; }
+  [data-theme="turf"] .pname { font-weight: 700; color: #f2f5ef; }
+  [data-theme="turf"] .pstat-num { font-family: "Anton", sans-serif; font-size: 18px; color: #e8ff5b; }
+  [data-theme="turf"] .pstat-sub { display: block; font-size: 10px; color: #9fb79b; text-transform: uppercase; }
+  [data-theme="turf"] .prob-high { color: #7bdc84; }
+  [data-theme="turf"] .prob-low { color: #ff4d4d; }
+  [data-theme="turf"] .odds-strip {
+    margin-top: 14px; display: flex; justify-content: space-between; background: #0e1710; padding: 10px 14px;
+    font-size: 13px; color: #9fb79b; font-weight: 600;
+  }
+  [data-theme="turf"] .odds-strip b { color: #e8ff5b; font-family: "Anton", sans-serif; font-weight: 400; }
+  [data-theme="turf"] .flag { font-size: 10px; color: #c9a227; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="switcher">
+  <button data-target="wire" class="active">1 · Wire Service</button>
+  <button data-target="vegas">2 · Vegas Night</button>
+  <button data-target="term">3 · Amber Terminal</button>
+  <button data-target="turf">4 · Field Turf</button>
+</div>
+
+<div class="stage">
+
+  <!-- ══ THEME 1 PAGE ══ -->
+  <section class="theme-page active" id="page-wire" data-theme="wire">
+    <div class="masthead">
+      <h1>Odds Desk</h1>
+      <div class="dateline">Sunday, Nov 30 — Week 13</div>
+    </div>
+    <div class="tabrow">
+      <button class="on">NFL</button><button>NBA</button><button>MLB</button><button>WNBA</button><button>Intl</button>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="status-pill">Live — 3rd Qtr, 5:52</div>
+        <div class="matchup">Bills <span style="opacity:.5">at</span> Chiefs</div>
+        <div class="dek">Real matchup adjustment applied: KC pass defense vs. BUF's pace</div>
+        <table class="rows">
+          <thead><tr><th>Player</th><th>Pos</th><th>Yds</th><th>TD</th><th>Comp/Att</th></tr></thead>
+          <tbody>
+            <tr><td class="pname">J. Allen</td><td>QB</td>
+              <td><span class="pstat-num">261.4</span><span class="pstat-sub">Pass Yds</span><span class="prob-high">54%</span></td>
+              <td><span class="pstat-num">1.9</span><span class="pstat-sub">Pass TD</span><span class="prob-high">57%</span></td>
+              <td><span class="pstat-num">23.1</span><span class="pstat-sub">Comp</span><span class="prob-high">49%</span></td></tr>
+            <tr><td class="pname">J. Cook</td><td>RB</td>
+              <td><span class="pstat-num">78.3</span><span class="pstat-sub">Rush Yds</span><span class="prob-high">46%</span></td>
+              <td><span class="pstat-num">0.6</span><span class="pstat-sub">TD</span><span class="prob-low">41%</span></td>
+              <td><span class="pstat-num">15.8</span><span class="pstat-sub">Att</span><span class="prob-high">52%</span></td></tr>
+          </tbody>
+        </table>
+        <div class="odds-strip"><span>FanDuel −142 / +120</span><b>Fair: 58.6%</b><span class="flag">⚠ data check</span></div>
+      </div>
+      <div class="card">
+        <div class="status-pill">8:10 PM ET</div>
+        <div class="matchup">Celtics <span style="opacity:.5">at</span> Lakers</div>
+        <div class="dek">Season-average baseline, no live actuals yet</div>
+        <table class="rows">
+          <thead><tr><th>Player</th><th>Pos</th><th>Pts</th><th>Ast</th><th>Reb</th></tr></thead>
+          <tbody>
+            <tr><td class="pname">L. James</td><td>F</td>
+              <td><span class="pstat-num">24.8</span><span class="pstat-sub">Pts</span><span class="prob-high">51%</span></td>
+              <td><span class="pstat-num">7.2</span><span class="pstat-sub">Ast</span><span class="prob-high">55%</span></td>
+              <td><span class="pstat-num">7.6</span><span class="pstat-sub">Reb</span><span class="prob-low">44%</span></td></tr>
+          </tbody>
+        </table>
+        <div class="odds-strip"><span>DraftKings −128 / +108</span><b>Fair: 55.9%</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ THEME 2 PAGE ══ -->
+  <section class="theme-page" id="page-vegas" data-theme="vegas">
+    <div class="masthead">
+      <h1>The Odds Room</h1>
+      <div class="dateline">Sun 11.30 · Week 13</div>
+    </div>
+    <div class="tabrow">
+      <button class="on">NFL</button><button>NBA</button><button>MLB</button><button>WNBA</button><button>Intl</button>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="status-pill">Live · 3rd — 5:52</div>
+        <div class="matchup">Bills at Chiefs</div>
+        <div class="dek">Matchup-adjusted for tonight's real opponent</div>
+        <table class="rows">
+          <thead><tr><th>Player</th><th>Pos</th><th>Yds</th><th>TD</th><th>Comp/Att</th></tr></thead>
+          <tbody>
+            <tr><td class="pname">J. Allen</td><td>QB</td>
+              <td><span class="pstat-num">261.4</span><span class="pstat-sub">Pass Yds</span><span class="prob-high">54%</span></td>
+              <td><span class="pstat-num">1.9</span><span class="pstat-sub">Pass TD</span><span class="prob-high">57%</span></td>
+              <td><span class="pstat-num">23.1</span><span class="pstat-sub">Comp</span><span class="prob-high">49%</span></td></tr>
+            <tr><td class="pname">J. Cook</td><td>RB</td>
+              <td><span class="pstat-num">78.3</span><span class="pstat-sub">Rush Yds</span><span class="prob-high">46%</span></td>
+              <td><span class="pstat-num">0.6</span><span class="pstat-sub">TD</span><span class="prob-low">41%</span></td>
+              <td><span class="pstat-num">15.8</span><span class="pstat-sub">Att</span><span class="prob-high">52%</span></td></tr>
+          </tbody>
+        </table>
+        <div class="odds-strip"><span>FanDuel −142 / +120</span><b>Fair 58.6%</b><span class="flag">⚠ data check</span></div>
+      </div>
+      <div class="card">
+        <div class="status-pill">8:10 PM ET</div>
+        <div class="matchup">Celtics at Lakers</div>
+        <div class="dek">Season average, awaiting tip-off</div>
+        <table class="rows">
+          <thead><tr><th>Player</th><th>Pos</th><th>Pts</th><th>Ast</th><th>Reb</th></tr></thead>
+          <tbody>
+            <tr><td class="pname">L. James</td><td>F</td>
+              <td><span class="pstat-num">24.8</span><span class="pstat-sub">Pts</span><span class="prob-high">51%</span></td>
+              <td><span class="pstat-num">7.2</span><span class="pstat-sub">Ast</span><span class="prob-high">55%</span></td>
+              <td><span class="pstat-num">7.6</span><span class="pstat-sub">Reb</span><span class="prob-low">44%</span></td></tr>
+          </tbody>
+        </table>
+        <div class="odds-strip"><span>DraftKings −128 / +108</span><b>Fair 55.9%</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ THEME 3 PAGE ══ -->
+  <section class="theme-page" id="page-term" data-theme="term">
+    <div class="masthead">
+      <h1>ODDS_FEED.LOG</h1>
+      <div class="dateline">2026-11-30 · WK13</div>
+    </div>
+    <div class="tabrow">
+      <button class="on">NFL</button><button>NBA</button><button>MLB</button><button>WNBA</button><button>INTL</button>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="status-pill live">LIVE · Q3 5:52</div>
+        <div class="matchup">BUF @ KC</div>
+        <div class="dek">// matchup factor applied: opp-defense x pace</div>
+        <table class="rows">
+          <thead><tr><th>PLAYER</th><th>POS</th><th>YDS</th><th>TD</th><th>CMP/ATT</th></tr></thead>
+          <tbody>
+            <tr><td class="pname">ALLEN,J</td><td>QB</td>
+              <td><span class="pstat-num">261.4</span><span class="pstat-sub">pass_yds</span><span class="prob-high">54%</span></td>
+              <td><span class="pstat-num">1.9</span><span class="pstat-sub">pass_td</span><span class="prob-high">57%</span></td>
+              <td><span class="pstat-num">23.1</span><span class="pstat-sub">comp</span><span class="prob-high">49%</span></td></tr>
+            <tr><td class="pname">COOK,J</td><td>RB</td>
+              <td><span class="pstat-num">78.3</span><span class="pstat-sub">rush_yds</span><span class="prob-high">46%</span></td>
+              <td><span class="pstat-num">0.6</span><span class="pstat-sub">td</span><span class="prob-low">41%</span></td>
+              <td><span class="pstat-num">15.8</span><span class="pstat-sub">att</span><span class="prob-high">52%</span></td></tr>
+          </tbody>
+        </table>
+        <div class="odds-strip"><span>FD -142/+120</span><b>fair=58.6%</b><span class="flag">[!] sanity_check</span></div>
+      </div>
+      <div class="card">
+        <div class="status-pill">20:10 ET</div>
+        <div class="matchup">BOS @ LAL</div>
+        <div class="dek">// season baseline, no live feed yet</div>
+        <table class="rows">
+          <thead><tr><th>PLAYER</th><th>POS</th><th>PTS</th><th>AST</th><th>REB</th></tr></thead>
+          <tbody>
+            <tr><td class="pname">JAMES,L</td><td>F</td>
+              <td><span class="pstat-num">24.8</span><span class="pstat-sub">pts</span><span class="prob-high">51%</span></td>
+              <td><span class="pstat-num">7.2</span><span class="pstat-sub">ast</span><span class="prob-high">55%</span></td>
+              <td><span class="pstat-num">7.6</span><span class="pstat-sub">reb</span><span class="prob-low">44%</span></td></tr>
+          </tbody>
+        </table>
+        <div class="odds-strip"><span>DK -128/+108</span><b>fair=55.9%</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ THEME 4 PAGE ══ -->
+  <section class="theme-page" id="page-turf" data-theme="turf">
+    <div class="masthead">
+      <h1>Gameday Odds</h1>
+      <div class="dateline">Sun Nov 30 · Wk 13</div>
+    </div>
+    <div class="tabrow">
+      <button class="on">NFL</button><button>NBA</button><button>MLB</button><button>WNBA</button><button>Intl</button>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="status-pill live">Live 3rd 5:52</div>
+        <div class="matchup">Bills @ Chiefs</div>
+        <div class="dek">Adjusted for tonight's real matchup</div>
+        <table class="rows">
+          <thead><tr><th>Player</th><th>Pos</th><th>Yds</th><th>TD</th><th>Comp/Att</th></tr></thead>
+          <tbody>
+            <tr><td class="pname">J. Allen</td><td>QB</td>
+              <td><span class="pstat-num">261</span><span class="pstat-sub">Pass Yds</span><span class="prob-high">54%</span></td>
+              <td><span class="pstat-num">1.9</span><span class="pstat-sub">Pass TD</span><span class="prob-high">57%</span></td>
+              <td><span class="pstat-num">23</span><span class="pstat-sub">Comp</span><span class="prob-high">49%</span></td></tr>
+            <tr><td class="pname">J. Cook</td><td>RB</td>
+              <td><span class="pstat-num">78</span><span class="pstat-sub">Rush Yds</span><span class="prob-high">46%</span></td>
+              <td><span class="pstat-num">0.6</span><span class="pstat-sub">TD</span><span class="prob-low">41%</span></td>
+              <td><span class="pstat-num">16</span><span class="pstat-sub">Att</span><span class="prob-high">52%</span></td></tr>
+          </tbody>
+        </table>
+        <div class="odds-strip"><span>FanDuel −142 / +120</span><b>Fair 58.6%</b><span class="flag">⚠ CHECK</span></div>
+      </div>
+      <div class="card">
+        <div class="status-pill">8:10 PM ET</div>
+        <div class="matchup">Celtics @ Lakers</div>
+        <div class="dek">Season average, tip-off pending</div>
+        <table class="rows">
+          <thead><tr><th>Player</th><th>Pos</th><th>Pts</th><th>Ast</th><th>Reb</th></tr></thead>
+          <tbody>
+            <tr><td class="pname">L. James</td><td>F</td>
+              <td><span class="pstat-num">25</span><span class="pstat-sub">Pts</span><span class="prob-high">51%</span></td>
+              <td><span class="pstat-num">7.2</span><span class="pstat-sub">Ast</span><span class="prob-high">55%</span></td>
+              <td><span class="pstat-num">7.6</span><span class="pstat-sub">Reb</span><span class="prob-low">44%</span></td></tr>
+          </tbody>
+        </table>
+        <div class="odds-strip"><span>DraftKings −128 / +108</span><b>Fair 55.9%</b></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  const buttons = document.querySelectorAll('.switcher button');
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.target;
+      buttons.forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.theme-page').forEach(p => {
+        p.classList.toggle('active', p.id === 'page-' + target);
+      });
+    });
+  });
+</script>
+</body>
+</html>
